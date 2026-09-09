@@ -76,7 +76,11 @@ if command -v op &> /dev/null && [[ $(command -v op) -nt $HOME/.config/zsh/compl
     op completion zsh > $HOME/.config/zsh/completions/_op
 fi
 
-# run compinit 
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(/Users/chad/.docker/completions $fpath)
+# End of Docker CLI completions
+
+# run compinit
 autoload -Uz compinit
 compinit  # -uf
 
@@ -90,8 +94,10 @@ source $HOME/.config/zsh/functions.zsh
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f $HOME/.p10k.zsh ]] || source $HOME/.p10k.zsh
 
-# Created by `pipx` on 2025-05-25 22:57:01
-export PATH="$PATH:/Users/chad/.local/bin"
+. "$HOME/.local/bin/env"
+
+# ---- GPG ----
+export GPG_TTY=$(tty)
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
