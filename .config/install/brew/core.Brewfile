@@ -1,0 +1,8 @@
+brew "btop"
+brew "fd"
+brew "gh"
+brew "git"
+brew "git-lfs"
+brew "tmux"
+brew "wget"
+cask "iterm2"
