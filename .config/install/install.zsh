@@ -43,17 +43,31 @@ dotfiles checkout
 # Set repo to ignore most files...
 dotfiles config --local status.showUntrackedFiles no
 
-# Set upstream branch 
-dotfiles push -u origin main
 
-# Download/install fonts.
-echo "Downloading MesloLGS NF font for pretty terminal..."
-cd ~/Library/Fonts && { 
-    curl -Os "https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Regular.ttf"
-    curl -Os "https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold.ttf"
-    curl -Os "https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Italic.ttf"
-    curl -Os "https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold%20Italic.ttf"
-    cd -; 
+# Install all four MesloLGS NF styles used by the iTerm2 profile.
+install_meslo_fonts() {
+    local fonts_dir="$HOME/Library/Fonts"
+    local style filename encoded_filename
+    mkdir -p "$fonts_dir" || return 1
+
+    for style in Regular Bold Italic "Bold Italic"; do
+        filename="MesloLGS NF ${style}.ttf"
+        if [[ -s "$fonts_dir/$filename" ]]; then
+            echo "Font already installed: $filename"
+            continue
+        fi
+        encoded_filename="${filename// /%20}"
+        echo "Installing $filename..."
+        curl --fail --location --silent --show-error \
+            --output "$fonts_dir/$filename.download" \
+            "https://github.com/romkatv/powerlevel10k-media/raw/master/$encoded_filename" || return 1
+        mv "$fonts_dir/$filename.download" "$fonts_dir/$filename" || return 1
+    done
 }
+
+if ! install_meslo_fonts; then
+    echo "MesloLGS NF installation failed. Check your connection and retry."
+    return 1
+fi
 
 echo "Dotfiles installed! Restart shell now to finish."
