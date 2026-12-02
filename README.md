@@ -4,15 +4,28 @@ My basic configuration files. Nothing fancy, but it's convenient.
 
 ## Getting started on a new machine
 
-### The super simple way
+### Run the installer on a new Mac
 
-The simplest way to quickly get up and running is to open a zsh shell and run the following command:
+1. Install [Homebrew](https://brew.sh/) and follow its instructions to add `brew` to your shell. In macOS Terminal, run:
 
-```
-source <(curl -s https://raw.githubusercontent.com/chadbot/dotfiles/main/.config/install/install.zsh)
-```
+   ```zsh
+   brew install tmux
+   brew install --cask iterm2
+   ```
 
-This will clone the dotfiles repo, backup any existing dotfiles, then checkout all dotfiles to their appropriate locations.
+2. Keep iTerm2 closed and run the installer from your home directory using macOS Terminal. The repo is public, so this step needs no GitHub login.
+
+   ```zsh
+   cd "$HOME" &&
+     dotfiles_installer=$(mktemp -t dotfiles-install) &&
+     curl -fsSL https://raw.githubusercontent.com/chadbot/dotfiles/main/.config/install/install.zsh \
+       -o "$dotfiles_installer" &&
+     /bin/zsh "$dotfiles_installer"
+   ```
+
+   The installer clones the repo, backs up existing dotfiles, checks out the tracked files, installs MesloLGS NF, and points iTerm2 at `~/.config/iterm2`.
+
+3. Open iTerm2, then run `tmux`. A new tmux server reads `~/.tmux.conf` automatically.
 
 ### The slightly more manual way
 
@@ -44,9 +57,9 @@ dotfiles config --local status.showUntrackedFiles no
 
 That's it. Next time you open a ZSH prompt, it should download ZIM and configure everything automatically.
 
-### One manual step for iTerm
+### iTerm2 settings after a manual checkout
 
-iTerm2 settings are tracked as the portable subset it exports to a custom folder, not the full `~/Library/Preferences` plist. After checkout, open iTerm2 → Settings → General → Preferences, enable **Load preferences from a custom folder**, and point it at `~/.config/iterm2`. iTerm picks up the tracked settings on the next launch.
+iTerm2 settings are tracked as the subset it exports to a custom folder. After a manual checkout, open iTerm2 → Settings → General → Settings, enable **Load settings from a custom folder or URL**, and point it at `~/.config/iterm2`. Restart iTerm2 to load the tracked settings.
 
 ## Updating or adding files
 

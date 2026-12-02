@@ -4,6 +4,12 @@ DATE=`date +"%Y%m%d"`
 DOTFILES_DIR=$HOME/.dotfiles
 BACKUP_DIR=$HOME/dotfiles_backup_$DATE
 
+# Configure preferences while iTerm2 is closed so it loads them on launch.
+if pgrep -u "$(id -u)" -x iTerm2 >/dev/null; then
+    echo "Quit iTerm2 and run setup from macOS Terminal."
+    return 1
+fi
+
 # Check if dotfiles folder already exists, and quit if it does.
 if [ -d "$DOTFILES_DIR" ];
 then
@@ -38,7 +44,7 @@ done
 alias dotfiles="git --git-dir=$DOTFILES_DIR --work-tree=$HOME"
 
 # Checkout files.
-dotfiles checkout
+dotfiles checkout || return 1
 
 # Set repo to ignore most files...
 dotfiles config --local status.showUntrackedFiles no
@@ -69,5 +75,12 @@ if ! install_meslo_fonts; then
     echo "MesloLGS NF installation failed. Check your connection and retry."
     return 1
 fi
+
+# Load the checked-out iTerm2 preferences on first launch.
+defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$HOME/.config/iterm2" &&
+    defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true || {
+        echo "Could not configure iTerm2 to load the dotfiles preferences."
+        return 1
+    }
 
 echo "Dotfiles installed! Restart shell now to finish."
